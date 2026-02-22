@@ -9,7 +9,11 @@ import android.os.Build
 import com.example.islamicapp.data.NotificationPreferences
 import java.util.Calendar
 
-class NotificationScheduler(private val context: Context) {
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class NotificationScheduler @Inject constructor(private val context: Context) {
 
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 

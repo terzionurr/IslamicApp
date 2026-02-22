@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.DateRange
@@ -85,6 +86,8 @@ private const val TOTAL_PAGE_COUNT = 3
 private const val LAST_PAGE_INDEX = TOTAL_PAGE_COUNT - 1
 private const val SHIMMER_DURATION_MILLIS = 2000
 
+
+
 @Composable
 fun OnboardingScreen(
     onCompleted: () -> Unit,
@@ -92,7 +95,7 @@ fun OnboardingScreen(
 ) {
     val pagerState = rememberPagerState(pageCount = { TOTAL_PAGE_COUNT })
     val coroutineScope = rememberCoroutineScope()
-    val onboardingViewModel: OnboardingViewModel = viewModel()
+    val onboardingViewModel: OnboardingViewModel = hiltViewModel()
 
     Box(
         modifier = modifier
@@ -796,22 +799,23 @@ private fun PreviewOnboardingScreen() {
 
 
 
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-private fun PreviewOnboardingPageTwo() {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(DarkGreen, DeepGreen, DarkGreen)
-                )
-            )
-    ) {
-        IslamicPatternBackground()
-        OnboardingPageTwo(viewModel = viewModel(), onNext = {}, onSkip = {})
-    }
-}
+// @Preview(showBackground = true, showSystemUi = true)
+// @Composable
+// private fun PreviewOnboardingPageTwo() {
+//     Box(
+//         modifier = Modifier
+//             .fillMaxSize()
+//             .background(
+//                 brush = Brush.verticalGradient(
+//                     colors = listOf(DarkGreen, DeepGreen, DarkGreen)
+//                 )
+//             )
+//     ) {
+//         IslamicPatternBackground()
+//         // OnboardingPageTwo fails in Preview because of Hilt dependency
+//         // OnboardingPageTwo(viewModel = viewModel(), onNext = {}, onSkip = {})
+//     }
+// }
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable

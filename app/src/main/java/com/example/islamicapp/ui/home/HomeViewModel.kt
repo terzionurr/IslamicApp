@@ -7,6 +7,8 @@ import android.app.Application
 import android.location.Geocoder
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import com.example.islamicapp.data.LocationPreferences
 import com.example.islamicapp.data.SavedCityEntry
 import com.example.islamicapp.data.remote.dto.IlceDto
@@ -37,9 +39,14 @@ data class CountdownState(
     val progressFraction: Float
 )
 
-class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repository = PrayerTimeRepository()
+@HiltViewModel
+class HomeViewModel @Inject constructor(
+    application: Application,
+    private val repository: PrayerTimeRepository,
+    private val notificationScheduler: NotificationScheduler
+) : AndroidViewModel(application) {
+
     private val locationPreferences = LocationPreferences(application)
     private val notificationPreferences = NotificationPreferences(application)
     private val fusedLocationClient by lazy { 
@@ -299,7 +306,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                                 sahurTime = it.imsak
                             )
                             notificationPreferences.saveSettings(newSettings)
-                            NotificationScheduler(getApplication()).scheduleNotifications(newSettings)
+                            notificationScheduler.scheduleNotifications(newSettings)
                         }
                     }
                 }

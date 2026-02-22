@@ -9,7 +9,11 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.example.islamicapp.R
 
-class NotificationHelper(private val context: Context) {
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class NotificationHelper @Inject constructor(private val context: Context) {
 
     private val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 

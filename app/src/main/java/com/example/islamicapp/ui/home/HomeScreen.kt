@@ -67,6 +67,7 @@ import com.example.islamicapp.ui.components.IslamicPatternBackground
 import com.example.islamicapp.ui.components.RamadanBottomNavigationBar
 import com.example.islamicapp.ui.qibla.QiblaScreen
 import com.example.islamicapp.ui.settings.SettingsScreen
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.islamicapp.ui.theme.DarkGreen
 import com.example.islamicapp.ui.theme.DeepGreen
 import com.example.islamicapp.ui.theme.GoldLight
@@ -98,7 +99,7 @@ fun HomeScreen(
                 selectedNavIndex == 0 -> DashboardContent(
                     modifier = Modifier.fillMaxSize(),
                     onSettingsClick = { showSettings = true },
-                    viewModel = viewModel()
+                    viewModel = hiltViewModel()
                 )
                 selectedNavIndex == 1 -> QiblaScreen()
                 selectedNavIndex == 2 -> CalendarScreen(
@@ -121,18 +122,19 @@ fun HomeScreen(
     }
 }
 
-@Preview
-@Composable
-fun HomeScreenPreview() {
-    HomeScreen()
-}
+// @Preview
+// @Composable
+// fun HomeScreenPreview() {
+//     HomeScreen()
+// }
+
 
 
 @Composable
 fun DashboardContent(
     modifier: Modifier = Modifier,
     onSettingsClick: () -> Unit = {},
-    viewModel: HomeViewModel = viewModel()
+    viewModel: HomeViewModel = hiltViewModel()
 ) {
     val todayPrayer by viewModel.todayPrayer.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()

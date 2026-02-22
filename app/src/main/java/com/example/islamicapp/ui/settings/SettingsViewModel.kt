@@ -20,11 +20,18 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
-class SettingsViewModel(application: Application) : AndroidViewModel(application) {
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+
+@HiltViewModel
+class SettingsViewModel @Inject constructor(
+    application: Application,
+    private val repository: PrayerTimeRepository,
+    private val notificationScheduler: NotificationScheduler
+) : AndroidViewModel(application) {
 
     private val preferences = NotificationPreferences(application)
     private val locationPreferences = LocationPreferences(application)
-    private val repository = PrayerTimeRepository()
 
     val settings: StateFlow<NotificationPreferences.NotificationSettings> = preferences.settingsFlow
         .stateIn(
@@ -93,7 +100,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun saveSettings(newSettings: NotificationPreferences.NotificationSettings) {
         viewModelScope.launch {
             preferences.saveSettings(newSettings)
-            NotificationScheduler(getApplication()).scheduleNotifications(newSettings)
+            notificationScheduler.scheduleNotifications(newSettings)
             showSaveConfirmation()
         }
     }

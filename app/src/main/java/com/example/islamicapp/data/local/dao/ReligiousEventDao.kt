@@ -14,4 +14,10 @@ interface ReligiousEventDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(events: List<ReligiousEvent>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(event: ReligiousEvent)
+
+    @Query("DELETE FROM religious_events")
+    suspend fun deleteAll()
 }

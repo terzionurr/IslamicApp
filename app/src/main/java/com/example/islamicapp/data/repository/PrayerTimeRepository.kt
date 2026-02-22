@@ -1,29 +1,33 @@
 package com.example.islamicapp.data.repository
 
-import com.example.islamicapp.data.remote.RetrofitInstance
+import com.example.islamicapp.data.remote.DiyanetApiService
+import com.example.islamicapp.data.remote.WeatherApiService
 import com.example.islamicapp.data.remote.dto.IlceDto
 import com.example.islamicapp.data.remote.dto.SehirDto
 import com.example.islamicapp.data.remote.dto.VakitDto
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class PrayerTimeRepository {
-
-    private val apiService = RetrofitInstance.diyanetApiService
-    private val weatherService = RetrofitInstance.weatherApiService
+@Singleton
+class PrayerTimeRepository @Inject constructor(
+    private val diyanetApiService: DiyanetApiService,
+    private val weatherApiService: WeatherApiService
+) {
 
     suspend fun fetchWeather(cityName: String): String? = runCatching {
-        weatherService.getWeather(cityName)
+        weatherApiService.getWeather(cityName)
     }.getOrNull()
 
-    suspend fun fetchCities(): List<SehirDto> = apiService.fetchCities()
+    suspend fun fetchCities(): List<SehirDto> = diyanetApiService.fetchCities()
 
     suspend fun fetchDistricts(cityId: String): List<IlceDto> =
-        apiService.fetchDistricts(cityId)
+        diyanetApiService.fetchDistricts(cityId)
 
     suspend fun fetchTodayPrayer(districtId: String): VakitDto? {
-        val allTimes = apiService.fetchPrayerTimes(districtId)
+        val allTimes = diyanetApiService.fetchPrayerTimes(districtId)
         val todayString = buildTodayString()
         return allTimes.firstOrNull { it.miladiTarihKisa == todayString }
     }

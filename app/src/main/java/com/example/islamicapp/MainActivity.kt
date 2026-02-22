@@ -13,12 +13,19 @@ import android.os.Build
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
+
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject
+    lateinit var notificationHelper: NotificationHelper
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
-        // Initialize Notification Channels
-        NotificationHelper(this)
+        // Notification channels are created in NotificationHelper.init
+        // When Hilt injects it, the unit block runs.
 
         enableEdgeToEdge()
         setContent {

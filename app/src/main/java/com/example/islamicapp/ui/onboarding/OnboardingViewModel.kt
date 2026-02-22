@@ -13,9 +13,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class OnboardingViewModel(application: Application) : AndroidViewModel(application) {
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-    private val repository = PrayerTimeRepository()
+@HiltViewModel
+class OnboardingViewModel @Inject constructor(
+    application: Application,
+    private val repository: PrayerTimeRepository
+) : AndroidViewModel(application) {
+
     private val locationPreferences = LocationPreferences(application)
 
     private val _cities = MutableStateFlow<List<SehirDto>>(emptyList())

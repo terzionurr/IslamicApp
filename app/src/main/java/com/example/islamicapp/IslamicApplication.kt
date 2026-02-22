@@ -6,9 +6,11 @@ import com.example.islamicapp.repository.ReligiousEventRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 
-class IslamicApplication : Application() {
-    private val applicationScope = CoroutineScope(SupervisorJob())
+import dagger.hilt.android.HiltAndroidApp
 
-    val database by lazy { IslamicDatabase.getDatabase(this, applicationScope) }
-    val repository by lazy { ReligiousEventRepository(database.religiousEventDao()) }
+@HiltAndroidApp
+class IslamicApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+    }
 }
