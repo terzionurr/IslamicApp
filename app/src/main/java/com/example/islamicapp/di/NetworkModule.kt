@@ -1,5 +1,6 @@
 package com.example.islamicapp.di
 
+import com.example.islamicapp.data.remote.AyahApiService
 import com.example.islamicapp.data.remote.DiyanetApiService
 import com.example.islamicapp.data.remote.WeatherApiService
 import dagger.Module
@@ -20,6 +21,7 @@ object NetworkModule {
 
     private const val DIYANET_BASE_URL = "https://ezanvakti.emushaf.net/"
     private const val WEATHER_BASE_URL = "https://wttr.in/"
+    private const val AYAH_BASE_URL = "https://api.alquran.cloud/"
 
     @Provides
     @Singleton
@@ -61,6 +63,17 @@ object NetworkModule {
 
     @Provides
     @Singleton
+    @Named("AyahRetrofit")
+    fun provideAyahRetrofit(okHttpClient: OkHttpClient): Retrofit {
+        return Retrofit.Builder()
+            .baseUrl(AYAH_BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+    }
+
+    @Provides
+    @Singleton
     fun provideDiyanetApiService(@Named("DiyanetRetrofit") retrofit: Retrofit): DiyanetApiService {
         return retrofit.create(DiyanetApiService::class.java)
     }
@@ -69,5 +82,11 @@ object NetworkModule {
     @Singleton
     fun provideWeatherApiService(@Named("WeatherRetrofit") retrofit: Retrofit): WeatherApiService {
         return retrofit.create(WeatherApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideAyahApiService(@Named("AyahRetrofit") retrofit: Retrofit): AyahApiService {
+        return retrofit.create(AyahApiService::class.java)
     }
 }

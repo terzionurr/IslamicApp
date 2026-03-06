@@ -10,8 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -24,8 +25,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.islamicapp.R
-import com.example.islamicapp.ui.theme.BottomNavBackground
-import com.example.islamicapp.ui.theme.GoldPrimary
+import com.example.islamicapp.ui.theme.HtmlSurfaceDark
+import com.example.islamicapp.ui.theme.HtmlAccent
+import com.example.islamicapp.ui.theme.HtmlPrimary
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 
 private const val ICON_SIZE = 24
 private const val LABEL_FONT_SIZE = 10
@@ -44,20 +49,31 @@ fun RamadanBottomNavigationBar(
 ) {
     val navItems: List<BottomNavItem> = listOf(
         BottomNavItem(label = "Ana Sayfa", icon = Icons.Default.Home),
-        BottomNavItem(label = "Kıble", icon = Icons.Default.LocationOn),
+        BottomNavItem(label = "Dualar", icon = Icons.AutoMirrored.Filled.MenuBook), // Representing folded_hands
+        BottomNavItem(label = "Kuran", icon = Icons.AutoMirrored.Filled.MenuBook), // Representing menu_book
+        BottomNavItem(label = "Kıble", icon = Icons.Default.Explore), // Representing explore
         BottomNavItem(label = "Takvim", icon = Icons.Default.DateRange)
     )
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(BottomNavBackground)
+            .background(HtmlSurfaceDark)
+            .drawBehind {
+                val strokeWidth = 1.dp.toPx()
+                drawLine(
+                    color = HtmlPrimary.copy(alpha = 0.2f),
+                    start = Offset(0f, 0f),
+                    end = Offset(size.width, 0f),
+                    strokeWidth = strokeWidth
+                )
+            }
             .padding(vertical = 8.dp, horizontal = 4.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
         navItems.forEachIndexed { index: Int, item: BottomNavItem ->
             val isSelected: Boolean = index == selectedIndex
-            val tintColor: Color = if (isSelected) GoldPrimary else Color.White.copy(alpha = 0.5f)
+            val tintColor: Color = if (isSelected) HtmlAccent else Color.White.copy(alpha = 0.4f)
             
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,

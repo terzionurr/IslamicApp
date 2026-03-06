@@ -8,10 +8,10 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="PLACEHOLDER" />
-                  <option name="mobileSdkAppId" value="" />
-                  <option name="projectId" value="" />
-                  <option name="projectNumber" value="" />
+                  <option name="appId" value="com.example.islamicapp" />
+                  <option name="mobileSdkAppId" value="1:534072771372:android:d4a23dc96e4967a6a6a289" />
+                  <option name="projectId" value="islamicapp-27a5c" />
+                  <option name="projectNumber" value="534072771372" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />

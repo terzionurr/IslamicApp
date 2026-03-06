@@ -11,6 +11,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import com.example.islamicapp.data.LocationPreferences
 import com.example.islamicapp.data.SavedCityEntry
+import com.example.islamicapp.data.remote.dto.AyahDto
 import com.example.islamicapp.data.remote.dto.IlceDto
 import com.example.islamicapp.data.remote.dto.SehirDto
 import com.example.islamicapp.data.remote.dto.VakitDto
@@ -100,6 +101,9 @@ class HomeViewModel @Inject constructor(
     private val _weatherTemperature = MutableStateFlow<String?>(null)
     val weatherTemperature: StateFlow<String?> = _weatherTemperature.asStateFlow()
 
+    private val _ayahState = MutableStateFlow<AyahDto?>(null)
+    val ayahState: StateFlow<AyahDto?> = _ayahState.asStateFlow()
+
     init {
         loadInitialData()
         startRealTimeClock()
@@ -109,11 +113,17 @@ class HomeViewModel @Inject constructor(
     private fun loadInitialData() {
         viewModelScope.launch {
             _isLoading.value = true
-            runCatching { repository.fetchCities() }
-                .onSuccess { cityList ->
-                    _cities.value = cityList
-                }
-                .onFailure { _errorMessage.value = "Şehirler yüklenemedi" }
+            
+            // Fetch cities and random ayah in parallel/sequence
+            launch {
+                runCatching { repository.fetchCities() }
+                    .onSuccess { cityList -> _cities.value = cityList }
+                    .onFailure { _errorMessage.value = "Şehirler yüklenemedi" }
+            }
+            
+            launch {
+                _ayahState.value = repository.fetchRandomAyah()
+            }
             
             _isLoading.value = false
         }
@@ -134,7 +144,7 @@ class HomeViewModel @Inject constructor(
             runCatching {
                 fusedLocationClient.lastLocation.addOnSuccessListener { location ->
                     location?.let {
-                        val geocoder = Geocoder(getApplication(), Locale("tr"))
+                        val geocoder = Geocoder(getApplication(), Locale.forLanguageTag("tr-TR"))
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                             geocoder.getFromLocation(it.latitude, it.longitude, 1) { addresses ->
                                 handleAddressResult(addresses)
@@ -151,7 +161,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun handleAddressResult(addresses: List<android.location.Address>?) {
-        val cityName = addresses?.firstOrNull()?.adminArea?.uppercase(Locale("tr"))
+        val cityName = addresses?.firstOrNull()?.adminArea?.uppercase(Locale.forLanguageTag("tr-TR"))
         
         viewModelScope.launch {
             val cities = savedCities.value
@@ -175,7 +185,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun updateCurrentDate() {
-        val formatter = SimpleDateFormat("dd MMMM yyyy EEEE", Locale("tr"))
+        val formatter = SimpleDateFormat("dd MMMM yyyy EEEE", Locale.forLanguageTag("tr-TR"))
         _currentDateText.value = formatter.format(Date())
     }
 
@@ -302,8 +312,12 @@ class HomeViewModel @Inject constructor(
                         if (it.aksam.contains(":") && it.imsak.contains(":")) {
                             val currentSettings = notificationPreferences.settingsFlow.first()
                             val newSettings = currentSettings.copy(
-                                iftarTime = it.aksam,
-                                sahurTime = it.imsak
+                                imsak = currentSettings.imsak.copy(time = it.imsak),
+                                gunes = currentSettings.gunes.copy(time = it.gunes),
+                                ogle = currentSettings.ogle.copy(time = it.ogle),
+                                ikindi = currentSettings.ikindi.copy(time = it.ikindi),
+                                aksam = currentSettings.aksam.copy(time = it.aksam),
+                                yatsi = currentSettings.yatsi.copy(time = it.yatsi)
                             )
                             notificationPreferences.saveSettings(newSettings)
                             notificationScheduler.scheduleNotifications(newSettings)
@@ -317,13 +331,49 @@ class HomeViewModel @Inject constructor(
 
     private fun fetchWeather(cityName: String) {
         viewModelScope.launch {
-            runCatching { repository.fetchWeather(cityName) }
+            val sanitizedCity = cityName
+                .replace("İ", "I")
+                .replace("ı", "i")
+                .replace("Ğ", "G")
+                .replace("ğ", "g")
+                .replace("Ü", "U")
+                .replace("ü", "u")
+                .replace("Ş", "S")
+                .replace("ş", "s")
+                .replace("Ö", "O")
+                .replace("ö", "o")
+                .replace("Ç", "C")
+                .replace("ç", "c")
+                .trim()
+
+            runCatching { repository.fetchWeather(sanitizedCity) }
                 .onSuccess { temp ->
                     // wttr.in usually returns something like "+12°C"
-                    // We can clean it up if needed. The user just wants "derecesini".
-                    _weatherTemperature.value = temp?.trim()?.replace("+", "")
+                    val filteredTemp = temp?.trim()?.replace("+", "")
+                    if (filteredTemp != null && filteredTemp.contains("°")) {
+                        _weatherTemperature.value = filteredTemp
+                    } else {
+                        _weatherTemperature.value = null
+                    }
                 }
                 .onFailure { _weatherTemperature.value = null }
+        }
+    }
+
+    fun updateNotificationPreference(prayerName: String, minutes: Int) {
+        viewModelScope.launch {
+            val currentSettings = notificationPreferences.settingsFlow.first()
+            val newSettings = when (prayerName.lowercase()) {
+                "imsak" -> currentSettings.copy(imsak = currentSettings.imsak.copy(reminderMinutes = minutes))
+                "gunes" -> currentSettings.copy(gunes = currentSettings.gunes.copy(reminderMinutes = minutes))
+                "ogle" -> currentSettings.copy(ogle = currentSettings.ogle.copy(reminderMinutes = minutes))
+                "ikindi" -> currentSettings.copy(ikindi = currentSettings.ikindi.copy(reminderMinutes = minutes))
+                "aksam" -> currentSettings.copy(aksam = currentSettings.aksam.copy(reminderMinutes = minutes))
+                "yatsi" -> currentSettings.copy(yatsi = currentSettings.yatsi.copy(reminderMinutes = minutes))
+                else -> currentSettings
+            }
+            notificationPreferences.saveSettings(newSettings)
+            notificationScheduler.scheduleNotifications(newSettings)
         }
     }
 

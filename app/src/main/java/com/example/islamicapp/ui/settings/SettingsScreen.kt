@@ -1,80 +1,87 @@
 package com.example.islamicapp.ui.settings
 
-import android.annotation.SuppressLint
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AddLocationAlt
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.NotificationsOff
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.NightsStay
+import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.filled.WbTwilight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.islamicapp.R
 import com.example.islamicapp.data.NotificationPreferences
+import com.example.islamicapp.data.SavedCityEntry
 import com.example.islamicapp.ui.theme.DarkGreen
 import com.example.islamicapp.ui.theme.DeepGreen
+import com.example.islamicapp.ui.theme.GoldAccent
 import com.example.islamicapp.ui.theme.GoldPrimary
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.runtime.collectAsState
-import androidx.compose.ui.text.style.TextOverflow
-import com.example.islamicapp.data.SavedCityEntry
+import com.example.islamicapp.ui.components.WheelTimePicker
 
-private val CardBackground = Color(0xFF0D2B1A)
-private val CardBorder = Color(0xFF2A5A35)
-private val SectionTitle = Color(0xFFB8A040)
-private val LabelColor = Color(0xFFDDDDDD)
-
-private val reminderTimeOptions: List<Pair<Int, String>> = listOf(
-    15 to "15 dk",
-    30 to "30 dk",
-    45 to "45 dk",
-    60 to "1 sa",
-    90 to "1 sa 30",
-    120 to "2 sa",
-    180 to "3 sa"
-)
-
-
+// Colors mapping to HTML theme
+private val PrimaryColor = Color(0xFF004C40)
+private val AccentColor = Color(0xFFD4AF37)
+private val CardDarkColor = Color(0xFF162E2A)
+private val BackgroundDark = Color(0xFF0F2320)
+private val BorderColor = PrimaryColor.copy(alpha = 0.2f)
 
 @Composable
 fun SettingsScreen(
@@ -86,422 +93,399 @@ fun SettingsScreen(
     val savedCities by viewModel.savedCities.collectAsStateWithLifecycle()
     var showAddCityDialog by remember { mutableStateOf(false) }
 
-    SettingsContent(
-        savedSettings = savedSettings,
-        savedCities = savedCities,
-        onNavigateBack = onNavigateBack,
-        onSave = { viewModel.saveSettings(it) },
-        onRemoveCity = { viewModel.removeCity(it) },
-        onAddCityClick = { showAddCityDialog = true },
-        modifier = modifier
-    )
-
-    if (showAddCityDialog) {
-        SettingsAddCityDialog(
-            viewModel = viewModel,
-            onDismiss = { showAddCityDialog = false }
-        )
-    }
-}
-
-@Composable
-fun SettingsContent(
-    savedSettings: NotificationPreferences.NotificationSettings,
-    savedCities: List<SavedCityEntry>,
-    onNavigateBack: () -> Unit,
-    onSave: (NotificationPreferences.NotificationSettings) -> Unit,
-    onRemoveCity: (String) -> Unit,
-    onAddCityClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    var isIftarEnabled by remember(savedSettings.isIftarEnabled) { mutableStateOf(savedSettings.isIftarEnabled) }
-    var isSahurEnabled by remember(savedSettings.isSahurEnabled) { mutableStateOf(savedSettings.isSahurEnabled) }
-    var selectedMinutes by remember(savedSettings.reminderMinutes) { mutableStateOf(savedSettings.reminderMinutes) }
-    var isSilent by remember(savedSettings.isSilent) { mutableStateOf(savedSettings.isSilent) }
-
-    Column(
+    Scaffold(
+        containerColor = BackgroundDark,
         modifier = modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(DarkGreen, DeepGreen, DarkGreen)))
-            .statusBarsPadding()
-            .systemBarsPadding()
-            .verticalScroll(rememberScrollState())
-    ) {
-        Spacer(modifier = Modifier.height(16.dp))
-        TopBar(
-            onNavigateBack = onNavigateBack,
-            onSave = {
-                onSave(
-                    NotificationPreferences.NotificationSettings(
-                        isIftarEnabled = isIftarEnabled,
-                        isSahurEnabled = isSahurEnabled,
-                        reminderMinutes = selectedMinutes,
-                        isSilent = isSilent,
-                        iftarTime = savedSettings.iftarTime,
-                        sahurTime = savedSettings.sahurTime
-                    )
-                )
-            }
-        )
-        Spacer(modifier = Modifier.height(24.dp))
+            .windowInsetsPadding(WindowInsets.systemBars),
+        topBar = {
+            SettingsHeader(onNavigateBack = onNavigateBack)
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 100.dp) // padding for bottom nav
+        ) {
+            Spacer(modifier = Modifier.height(24.dp))
+            
+            // Section: Bildirim ve Alarmlar
+            SectionTitle(title = "Bildirim ve Alarmlar")
+            SettingsNotificationsSection(
+                settings = savedSettings,
+                onSettingsChanged = { viewModel.saveSettings(it) }
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Section: Şehir Yönetimi
+            SectionTitle(title = "Şehir Yönetimi")
+            SettingsCitySection(
+                savedCities = savedCities,
+                onRemoveCity = { viewModel.removeCity(it) },
+                onAddCityClick = { showAddCityDialog = true }
+            )
+        }
         
-        SectionHeader(title = "ŞEHİRLERİM")
-        Spacer(modifier = Modifier.height(12.dp))
-        ManageCitiesCard(
-            cities = savedCities,
-            onRemove = onRemoveCity,
-            onAddClick = onAddCityClick
-        )
-        
-        Spacer(modifier = Modifier.height(24.dp))
-        SectionHeader(title = "BİLDİRİM SESİ")
-        Spacer(modifier = Modifier.height(12.dp))
-        SoundSelectionCard(
-            isSilent = isSilent,
-            onSilentChanged = { isSilent = it }
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-        SectionHeader(title = "AKTİF HATIRLATICLAR")
-        Spacer(modifier = Modifier.height(12.dp))
-        MealToggleRow(
-            isIftarEnabled = isIftarEnabled,
-            isSahurEnabled = isSahurEnabled,
-            onIftarToggle = { isIftarEnabled = it },
-            onSahurToggle = { isSahurEnabled = it }
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        SectionHeader(title = "NE KADAR ÖNCE")
-        Spacer(modifier = Modifier.height(12.dp))
-        ReminderTimeRow(
-            options = reminderTimeOptions,
-            selectedMinutes = selectedMinutes,
-            onTimeSelected = { selectedMinutes = it }
-        )
-        Spacer(modifier = Modifier.height(32.dp))
-        ReminderInfoCard(
-            isIftarEnabled = isIftarEnabled,
-            isSahurEnabled = isSahurEnabled,
-            selectedMinutes = selectedMinutes,
-            isSilent = isSilent,
-            iftarTime = savedSettings.iftarTime,
-            sahurTime = savedSettings.sahurTime
-        )
-        Spacer(modifier = Modifier.height(32.dp))
+        if (showAddCityDialog) {
+            SettingsAddCityDialog(
+                viewModel = viewModel,
+                onDismiss = { showAddCityDialog = false }
+            )
+        }
     }
 }
 
 @Composable
-private fun TopBar(onNavigateBack: () -> Unit, onSave: () -> Unit) {
+fun SettingsHeader(onNavigateBack: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+            .background(PrimaryColor)
+            .border(width = 1.dp, color = PrimaryColor.copy(alpha = 0.2f))
+            .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onNavigateBack) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .clickable(onClick = onNavigateBack),
+            contentAlignment = Alignment.Center
+        ) {
             Icon(
-                imageVector = Icons.Default.ArrowBack,
-                contentDescription = "Geri",
-                tint = GoldPrimary
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Geri Dön",
+                tint = Color.White
             )
         }
+        Spacer(modifier = Modifier.width(16.dp))
         Text(
-            text = "Bildirim Ayarları",
-            color = GoldPrimary,
+            text = "Ayarlar",
+            color = Color.White,
+            fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
-            fontSize = 16.sp
+            letterSpacing = (-0.5).sp
         )
-        Button(
-            onClick = onSave,
-            colors = ButtonDefaults.buttonColors(containerColor = GoldPrimary),
-            shape = RoundedCornerShape(50)
+    }
+}
+
+@Composable
+fun SectionTitle(title: String) {
+    Text(
+        text = title.uppercase(),
+        color = AccentColor,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 1.sp,
+        modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
+    )
+}
+
+@Composable
+fun SettingsNotificationsSection(
+    settings: NotificationPreferences.NotificationSettings,
+    onSettingsChanged: (NotificationPreferences.NotificationSettings) -> Unit
+) {
+    Column(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        PrayerNotificationRow(
+            title = "İmsak",
+            icon = Icons.Default.WbTwilight, 
+            alarm = settings.imsak,
+            onAlarmChange = { onSettingsChanged(settings.copy(imsak = it)) }
+        )
+
+        PrayerNotificationRow(
+            title = "Güneş",
+            icon = Icons.Default.WbSunny,
+            alarm = settings.gunes,
+            onAlarmChange = { onSettingsChanged(settings.copy(gunes = it)) }
+        )
+
+        PrayerNotificationRow(
+            title = "Öğle",
+            icon = Icons.Default.WbSunny,
+            alarm = settings.ogle,
+            onAlarmChange = { onSettingsChanged(settings.copy(ogle = it)) }
+        )
+
+        PrayerNotificationRow(
+            title = "İkindi",
+            icon = Icons.Default.WbSunny,
+            alarm = settings.ikindi,
+            onAlarmChange = { onSettingsChanged(settings.copy(ikindi = it)) }
+        )
+
+        PrayerNotificationRow(
+            title = "Akşam",
+            icon = Icons.Default.NightsStay,
+            alarm = settings.aksam,
+            onAlarmChange = { onSettingsChanged(settings.copy(aksam = it)) }
+        )
+
+        PrayerNotificationRow(
+            title = "Yatsı",
+            icon = Icons.Default.NightsStay,
+            alarm = settings.yatsi,
+            onAlarmChange = { onSettingsChanged(settings.copy(yatsi = it)) }
+        )
+    }
+}
+
+@Composable
+fun PrayerNotificationRow(
+    title: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    alarm: NotificationPreferences.PrayerAlarm,
+    onAlarmChange: (NotificationPreferences.PrayerAlarm) -> Unit
+) {
+    var isExpanded by remember { mutableStateOf(false) }
+
+    // Auto-expand if enabled
+    LaunchedEffect(alarm.isEnabled) {
+        if (alarm.isEnabled) isExpanded = true
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(CardDarkColor)
+            .border(
+                1.dp, 
+                if (isExpanded) GoldAccent.copy(alpha = 0.3f) else BorderColor, 
+                RoundedCornerShape(16.dp)
+            )
+            .clickable { isExpanded = !isExpanded }
+            .padding(16.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(PrimaryColor.copy(alpha = 0.2f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(imageVector = icon, contentDescription = title, tint = GoldAccent, modifier = Modifier.size(20.dp))
+                }
+                Spacer(modifier = Modifier.width(16.dp))
+                Column {
+                    Text(text = title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    if (!isExpanded) {
+                        Text(
+                            text = if (alarm.isEnabled) (if (alarm.reminderMinutes == 0) "Ezan Vakti" else "${alarm.reminderMinutes} dk kala") else "Kapalı",
+                            color = if (alarm.isEnabled) GoldAccent.copy(alpha = 0.8f) else Color.White.copy(alpha = 0.4f),
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+            }
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.Switch(
+                    checked = alarm.isEnabled,
+                    onCheckedChange = { onAlarmChange(alarm.copy(isEnabled = it)) },
+                    colors = androidx.compose.material3.SwitchDefaults.colors(
+                        checkedThumbColor = GoldAccent,
+                        checkedTrackColor = PrimaryColor,
+                        uncheckedThumbColor = Color.White.copy(alpha = 0.4f),
+                        uncheckedTrackColor = BackgroundDark
+                    )
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Icon(
+                    imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    contentDescription = null,
+                    tint = Color.White.copy(alpha = 0.3f)
+                )
+            }
+        }
+
+        AnimatedVisibility(
+            visible = isExpanded,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
+        ) {
+            Column {
+                Spacer(modifier = Modifier.height(20.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(BorderColor)
+                )
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // Wheel Picker Section
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(text = "Hatırlatma Süresi", fontSize = 14.sp, color = Color.White.copy(alpha = 0.7f))
+                        Text(
+                            text = if (alarm.reminderMinutes == 0) "Ezan Vakti" else "${alarm.reminderMinutes} dk kala",
+                            fontSize = 14.sp,
+                            color = GoldAccent,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    WheelTimePicker(
+                        currentMinutes = alarm.reminderMinutes,
+                        onMinutesChanged = { onAlarmChange(alarm.copy(reminderMinutes = it)) },
+                        modifier = Modifier.padding(vertical = 4.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Sound Toggle Section
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color.White.copy(alpha = 0.05f))
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = if (alarm.isSilent) Icons.Default.NotificationsOff else Icons.Default.NotificationsActive,
+                            contentDescription = null,
+                            tint = if (alarm.isSilent) Color.White.copy(alpha = 0.4f) else GoldAccent,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = if (alarm.isSilent) "Sessiz" else "Sesli Bildirim",
+                            color = Color.White,
+                            fontSize = 14.sp
+                        )
+                    }
+                    androidx.compose.material3.Switch(
+                        checked = !alarm.isSilent,
+                        onCheckedChange = { onAlarmChange(alarm.copy(isSilent = !it)) },
+                        colors = androidx.compose.material3.SwitchDefaults.colors(
+                            checkedThumbColor = GoldAccent,
+                            checkedTrackColor = PrimaryColor.copy(alpha = 0.5f)
+                        )
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SettingsCitySection(
+    savedCities: List<SavedCityEntry>,
+    onRemoveCity: (String) -> Unit,
+    onAddCityClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        savedCities.forEach { city ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(CardDarkColor)
+                    .border(1.dp, BorderColor, RoundedCornerShape(16.dp))
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .background(GoldAccent.copy(alpha = 0.1f), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.LocationOn,
+                            contentDescription = null,
+                            tint = GoldAccent,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Column {
+                        Text(
+                            text = city.cityName,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp
+                        )
+                        Text(
+                            text = city.districtName,
+                            color = Color.White.copy(alpha = 0.5f),
+                            fontSize = 13.sp
+                        )
+                    }
+                }
+
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(Color.Red.copy(alpha = 0.1f))
+                        .clickable { onRemoveCity(city.districtId) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.DeleteOutline,
+                        contentDescription = "Sil",
+                        tint = Color(0xFFF87171),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+        }
+
+        // Add City Button with Premium Design
+        Button(
+            onClick = onAddCityClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+                .shadow(12.dp, RoundedCornerShape(12.dp), spotColor = GoldPrimary.copy(alpha = 0.2f)),
+            colors = ButtonDefaults.buttonColors(containerColor = GoldPrimary),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.AddLocationAlt,
+                contentDescription = null,
+                tint = PrimaryColor,
+                modifier = Modifier.size(24.dp)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
             Text(
-                text = "KAYDET",
-                color = DarkGreen,
+                text = "YENİ ŞEHİR EKLE",
+                color = PrimaryColor,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 14.sp,
+                fontSize = 15.sp,
                 letterSpacing = 1.sp
             )
         }
     }
 }
 
-@Composable
-private fun SectionHeader(title: String) {
-    Text(
-        text = title,
-        color = SectionTitle,
-        fontSize = 13.sp,
-        fontWeight = FontWeight.ExtraBold,
-        letterSpacing = 2.sp,
-        modifier = Modifier.padding(horizontal = 20.dp)
-    )
-}
-
-@Composable
-private fun SoundSelectionCard(
-    isSilent: Boolean,
-    onSilentChanged: (Boolean) -> Unit
-) {
-    SettingsCard {
-        listOf(
-            false to "🔔  Ezan Sesi",
-            true to "🔕  Sessiz"
-        ).forEach { (silent, label) ->
-            val isSelected = isSilent == silent
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp)
-                    .clickable { onSilentChanged(silent) },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    RadioCircle(isSelected = isSelected, onClick = { onSilentChanged(silent) })
-                    Spacer(modifier = Modifier.size(12.dp))
-                    Text(text = label, color = LabelColor, fontSize = 15.sp)
-                }
-                if (isSelected) {
-                    Icon(
-                        imageVector = Icons.Default.Check,
-                        contentDescription = null,
-                        tint = GoldPrimary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MealToggleRow(
-    isIftarEnabled: Boolean,
-    isSahurEnabled: Boolean,
-    onIftarToggle: (Boolean) -> Unit,
-    onSahurToggle: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        listOf(
-            Triple(isIftarEnabled, "İftar", onIftarToggle),
-            Triple(isSahurEnabled, "Sahur", onSahurToggle)
-        ).forEach { (isEnabled, label, onToggle) ->
-            Button(
-                onClick = { onToggle(!isEnabled) },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(48.dp),
-                shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isEnabled) GoldPrimary else Color(0xFF1B3A25)
-                )
-            ) {
-                Text(
-                    text = if (isEnabled) "✓  $label" else label,
-                    color = if (isEnabled) DarkGreen else LabelColor,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 14.sp
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ReminderTimeRow(
-    options: List<Pair<Int, String>>,
-    selectedMinutes: Int,
-    onTimeSelected: (Int) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        options.forEach { (minutes, label) ->
-            val isSelected = selectedMinutes == minutes
-            Button(
-                onClick = { onTimeSelected(minutes) },
-                modifier = Modifier.height(50.dp),
-                shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isSelected) GoldPrimary else Color(0xFF1B3A25)
-                )
-            ) {
-                Text(
-                    text = label,
-                    color = if (isSelected) DarkGreen else LabelColor,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 14.sp
-                )
-            }
-        }
-        Spacer(modifier = Modifier.width(8.dp))
-    }
-}
-
-@Composable
-private fun ReminderInfoCard(
-    isIftarEnabled: Boolean,
-    isSahurEnabled: Boolean,
-    selectedMinutes: Int,
-    isSilent: Boolean,
-    iftarTime: String,
-    sahurTime: String
-) {
-    val timeLabel = reminderTimeOptions.firstOrNull { it.first == selectedMinutes }?.second ?: "$selectedMinutes dk"
-    val soundLabel = if (isSilent) "Sessiz bildirim" else "Ezan sesli bildirim"
-    SettingsCard {
-        Text(
-            text = "Özet",
-            color = GoldPrimary,
-            fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
-            letterSpacing = 1.sp
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        if (isIftarEnabled) {
-            InfoRow(label = "İftar", value = "Saat $iftarTime'den $timeLabel önce • $soundLabel")
-        }
-        if (isSahurEnabled) {
-            InfoRow(label = "Sahur", value = "Saat $sahurTime'den $timeLabel önce • $soundLabel")
-        }
-        if (!isIftarEnabled && !isSahurEnabled) {
-            Text(text = "Hiçbir hatırlatıcı aktif değil.", color = LabelColor.copy(alpha = 0.6f), fontSize = 13.sp)
-        }
-    }
-}
-
-@Composable
-private fun InfoRow(label: String, value: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(text = "$label:", color = GoldPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-        Text(text = value, color = LabelColor.copy(alpha = 0.85f), fontSize = 13.sp)
-    }
-}
-
-@Composable
-private fun RadioCircle(isSelected: Boolean, onClick: () -> Unit) {
-    val borderColor = if (isSelected) GoldPrimary else LabelColor.copy(alpha = 0.4f)
-    val fillColor = if (isSelected) GoldPrimary else Color.Transparent
-    Box(
-        modifier = Modifier
-            .size(22.dp)
-            .border(2.dp, borderColor, RoundedCornerShape(50))
-            .background(Color.Transparent, RoundedCornerShape(50))
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        if (isSelected) {
-            Box(
-                modifier = Modifier
-                    .size(11.dp)
-                    .background(fillColor, RoundedCornerShape(50))
-            )
-        }
-    }
-}
-
-@Composable
-private fun SettingsCard(content: @Composable () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp)
-            .border(1.dp, CardBorder, RoundedCornerShape(16.dp))
-            .background(CardBackground, RoundedCornerShape(16.dp))
-            .padding(20.dp)
-    ) {
-        Column { content() }
-    }
-}
-
-@Composable
-private fun ManageCitiesCard(
-    cities: List<SavedCityEntry>,
-    onRemove: (String) -> Unit,
-    onAddClick: () -> Unit
-) {
-    SettingsCard {
-        if (cities.isEmpty()) {
-            Text(
-                text = "Henüz şehir eklenmemiş.",
-                color = LabelColor.copy(alpha = 0.5f),
-                fontSize = 14.sp,
-                modifier = Modifier.padding(vertical = 8.dp)
-            )
-        } else {
-            cities.forEach { city ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = city.cityName,
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp
-                        )
-                        Text(
-                            text = city.districtName,
-                            color = LabelColor.copy(alpha = 0.7f),
-                            fontSize = 12.sp
-                        )
-                    }
-                    IconButton(onClick = { onRemove(city.districtId) }) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = "Sil",
-                            tint = Color.Red.copy(alpha = 0.7f),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-                if (city != cities.last()) {
-                    Spacer(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(1.dp)
-                            .background(CardBorder.copy(alpha = 0.3f))
-                    )
-                }
-            }
-        }
-        
-        Spacer(modifier = Modifier.height(12.dp))
-        
-        Button(
-            onClick = onAddClick,
-            colors = ButtonDefaults.buttonColors(containerColor = GoldPrimary.copy(alpha = 0.1f)),
-            modifier = Modifier.fillMaxWidth(),
-            border = androidx.compose.foundation.BorderStroke(1.dp, GoldPrimary.copy(alpha = 0.4f)),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Icon(imageVector = Icons.Default.Add, contentDescription = null, tint = GoldPrimary, modifier = Modifier.size(16.dp))
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(text = "Yeni Şehir Ekle", color = GoldPrimary, fontWeight = FontWeight.Bold)
-        }
-    }
-}
 
 @Composable
 private fun SettingsAddCityDialog(
@@ -513,93 +497,77 @@ private fun SettingsAddCityDialog(
     val selectedCity by viewModel.selectedCity.collectAsState()
     val selectedDistrict by viewModel.selectedDistrict.collectAsState()
 
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+    ) {
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .background(DarkGreen, RoundedCornerShape(24.dp))
-                .border(1.dp, GoldPrimary.copy(alpha = 0.3f), RoundedCornerShape(24.dp))
+                .fillMaxWidth(0.92f)
+                .clip(RoundedCornerShape(28.dp))
+                .background(BackgroundDark)
+                .border(1.dp, GoldAccent.copy(alpha = 0.2f), RoundedCornerShape(28.dp))
                 .padding(24.dp)
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                // Header
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .background(GoldAccent.copy(alpha = 0.1f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(imageVector = Icons.Default.AddLocationAlt, contentDescription = null, tint = GoldAccent)
+                }
+                Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "Şehir Ekle",
-                    color = GoldPrimary,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
+                    text = "Yeni Şehir Ekle",
+                    color = Color.White,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.ExtraBold
                 )
-                Spacer(modifier = Modifier.height(20.dp))
+                Text(
+                    text = "Namaz vakitlerini takip etmek istediğiniz şehri seçin.",
+                    color = Color.White.copy(alpha = 0.5f),
+                    fontSize = 13.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 8.dp, bottom = 24.dp)
+                )
 
-                var showCityMenu by remember { mutableStateOf(false) }
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    Button(
-                        onClick = { showCityMenu = true },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B3A25)),
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text(selectedCity?.sehirAdi ?: "Şehir Seç", color = Color.White)
+                // Selectors
+                CityDropdownField(
+                    label = "Şehir",
+                    selectedText = selectedCity?.sehirAdi ?: "Şehir Seçin",
+                    items = cities.map { it.sehirAdi },
+                    onItemSelected = { name -> 
+                        cities.find { it.sehirAdi == name }?.let { viewModel.selectCity(it) }
                     }
-                    DropdownMenu(
-                        expanded = showCityMenu,
-                        onDismissRequest = { showCityMenu = false },
-                        modifier = Modifier.heightIn(max = 250.dp).background(Color(0xFF0D2B1A))
-                    ) {
-                        cities.forEach { city ->
-                            DropdownMenuItem(
-                                text = { Text(city.sehirAdi, color = Color.White) },
-                                onClick = {
-                                    viewModel.selectCity(city)
-                                    showCityMenu = false
-                                }
-                            )
-                        }
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                CityDropdownField(
+                    label = "İlçe",
+                    selectedText = selectedDistrict?.ilceAdi ?: "İlçe Seçin",
+                    items = districts.map { it.ilceAdi },
+                    enabled = districts.isNotEmpty(),
+                    onItemSelected = { name ->
+                        districts.find { it.ilceAdi == name }?.let { viewModel.selectDistrict(it) }
                     }
-                }
+                )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(32.dp))
 
-                var showDistrictMenu by remember { mutableStateOf(false) }
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    Button(
-                        onClick = { if (districts.isNotEmpty()) showDistrictMenu = true },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B3A25)),
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        enabled = districts.isNotEmpty()
-                    ) {
-                        Text(selectedDistrict?.ilceAdi ?: "İlçe Seç", color = Color.White)
-                    }
-                    DropdownMenu(
-                        expanded = showDistrictMenu,
-                        onDismissRequest = { showDistrictMenu = false },
-                        modifier = Modifier.heightIn(max = 250.dp).background(Color(0xFF0D2B1A))
-                    ) {
-                        districts.forEach { district ->
-                            DropdownMenuItem(
-                                text = { Text(district.ilceAdi, color = Color.White) },
-                                onClick = {
-                                    viewModel.selectDistrict(district)
-                                    showDistrictMenu = false
-                                }
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
+                // Actions
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Button(
+                    TextButton(
                         onClick = onDismiss,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-                        modifier = Modifier.weight(1f),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.2f))
+                        modifier = Modifier.weight(1f)
                     ) {
-                        Text("İptal", color = Color.White)
+                        Text("İPTAL", color = Color.White.copy(alpha = 0.5f), fontWeight = FontWeight.Bold)
                     }
                     Button(
                         onClick = {
@@ -607,10 +575,11 @@ private fun SettingsAddCityDialog(
                             onDismiss()
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = GoldPrimary),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1.5f).height(54.dp),
+                        shape = RoundedCornerShape(12.dp),
                         enabled = selectedCity != null && selectedDistrict != null
                     ) {
-                        Text("Ekle", color = DarkGreen, fontWeight = FontWeight.Bold)
+                        Text("ŞEHRİ EKLE", color = PrimaryColor, fontWeight = FontWeight.ExtraBold)
                     }
                 }
             }
@@ -618,27 +587,71 @@ private fun SettingsAddCityDialog(
     }
 }
 
-@Preview(
-    showBackground = true,
-    showSystemUi = true,
-    device = "spec:width=393dp,height=851dp,dpi=420"
-)
 @Composable
-fun SettingsScreenPreview() {
-    com.example.islamicapp.ui.theme.IslamicAppTheme {
-        SettingsContent(
-            savedSettings = NotificationPreferences.NotificationSettings(
-                iftarTime = "18:45",
-                sahurTime = "05:12"
-            ),
-            savedCities = listOf(
-                SavedCityEntry("1", "İstanbul", "1", "Üsküdar"),
-                SavedCityEntry("2", "Ankara", "2", "Çankaya")
-            ),
-            onNavigateBack = {},
-            onSave = {},
-            onRemoveCity = {},
-            onAddCityClick = {}
+private fun CityDropdownField(
+    label: String,
+    selectedText: String,
+    items: List<String>,
+    onItemSelected: (String) -> Unit,
+    enabled: Boolean = true
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Column {
+        Text(
+            text = label,
+            color = GoldAccent.copy(alpha = 0.7f),
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
         )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color.White.copy(alpha = 0.05f))
+                .border(1.dp, if (expanded) GoldAccent.copy(alpha = 0.4f) else Color.Transparent, RoundedCornerShape(12.dp))
+                .clickable(enabled = enabled) { expanded = true }
+                .padding(horizontal = 16.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = selectedText,
+                    color = if (selectedText.contains("Seç")) Color.White.copy(alpha = 0.3f) else Color.White,
+                    fontSize = 15.sp
+                )
+                Icon(
+                    imageVector = Icons.Default.ExpandMore,
+                    contentDescription = null,
+                    tint = if (enabled) GoldAccent else Color.White.copy(alpha = 0.1f)
+                )
+            }
+
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                modifier = Modifier
+                    .fillMaxWidth(0.8f)
+                    .heightIn(max = 300.dp)
+                    .background(CardDarkColor)
+                    .border(1.dp, BorderColor, RoundedCornerShape(8.dp))
+            ) {
+                items.forEach { item ->
+                    DropdownMenuItem(
+                        text = { Text(item, color = Color.White, fontSize = 14.sp) },
+                        onClick = {
+                            onItemSelected(item)
+                            expanded = false
+                        }
+                    )
+                }
+            }
+        }
     }
 }

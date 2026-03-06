@@ -18,33 +18,40 @@ class PrayerTimeReceiver : BroadcastReceiver() {
         val isSilent = intent.getBooleanExtra("is_silent", false)
         val minutes = intent.getIntExtra("minutes", 0)
 
-        when (type) {
-            "IFTAR" -> {
-                notificationHelper.showAdhanNotification(
-                    title = "İftar Vakti",
-                    message = "Hayırlı İftarlar. Allah kabul etsin.",
-                    isSilent = isSilent
+        val (title, message) = when {
+            type.startsWith("REMINDER_") -> {
+                val baseType = type.removePrefix("REMINDER_")
+                val prayerName = getPrayerName(baseType)
+                Pair(
+                    "$prayerName Ezanına Az Kaldı",
+                    "$prayerName ezanının okunmasına $minutes dakika kaldı."
                 )
             }
-            "SAHUR" -> {
-                notificationHelper.showAdhanNotification(
-                    title = "Sahur Vakti",
-                    message = "Hayırlı Sahurlar. Niyetiniz kabul olsun.",
-                    isSilent = isSilent
+            else -> {
+                val prayerName = getPrayerName(type)
+                Pair(
+                    "$prayerName Vakti",
+                    "$prayerName ezanı okunuyor. Hayırlı vakitler."
                 )
             }
-            "REMINDER_IFTAR" -> {
-                notificationHelper.showReminderNotification(
-                    title = "İftara Az Kaldı",
-                    message = "İftara $minutes dakika kaldı. Hazırlıklarınızı tamamlayabilirsiniz."
-                )
-            }
-            "REMINDER_SAHUR" -> {
-                notificationHelper.showReminderNotification(
-                    title = "Sahura Az Kaldı",
-                    message = "Sahura $minutes dakika kaldı. Bereketli bir sahur dileriz."
-                )
-            }
+        }
+
+        if (type.startsWith("REMINDER_")) {
+            notificationHelper.showReminderNotification(title, message)
+        } else {
+            notificationHelper.showAdhanNotification(title, message, isSilent)
+        }
+    }
+
+    private fun getPrayerName(type: String): String {
+        return when (type) {
+            "IMSAK" -> "İmsak"
+            "GUNES" -> "Güneş"
+            "OGLE" -> "Öğle"
+            "IKINDI" -> "İkindi"
+            "AKSAM" -> "Akşam"
+            "YATSI" -> "Yatsı"
+            else -> "Namaz"
         }
     }
 }

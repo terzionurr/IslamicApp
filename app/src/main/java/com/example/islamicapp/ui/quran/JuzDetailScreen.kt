@@ -1,0 +1,240 @@
+package com.example.islamicapp.ui.quran
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.islamicapp.ui.theme.HtmlAccent
+import com.example.islamicapp.ui.theme.HtmlPrimary
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun JuzDetailScreen(
+    juzNumber: Int,
+    onNavigateBack: () -> Unit,
+    viewModel: QuranViewModel = hiltViewModel()
+) {
+    val juzAyahs by viewModel.juzAyahs.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsState()
+    val errorMessage by viewModel.errorMessage.collectAsState()
+    val context = LocalContext.current
+
+    LaunchedEffect(juzNumber) {
+        viewModel.fetchJuzDetails(juzNumber)
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFF5F8F8))
+    ) {
+        TopAppBar(
+            title = {
+                Text(
+                    "$juzNumber. Cüz",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    color = Color.White
+                )
+            },
+            navigationIcon = {
+                IconButton(onClick = onNavigateBack) {
+                    Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri", tint = Color.White)
+                }
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = HtmlPrimary
+            ),
+            modifier = Modifier.clip(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp))
+        )
+
+        Box(modifier = Modifier.fillMaxSize()) {
+            if (isLoading) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center), color = HtmlAccent)
+            } else if (!errorMessage.isNullOrEmpty()) {
+                Text(
+                    text = errorMessage ?: "Hata",
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.align(Alignment.Center).padding(16.dp)
+                )
+            } else {
+                if (juzAyahs.isNotEmpty()) {
+                    LazyColumn(
+                        contentPadding = PaddingValues(16.dp),
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        // Header Card for Juz
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .aspectRatio(3f / 1f)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(HtmlPrimary)
+                                    .border(1.dp, HtmlAccent.copy(alpha = 0.2f), RoundedCornerShape(16.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(
+                                            Brush.radialGradient(
+                                                colors = listOf(HtmlAccent.copy(alpha = 0.15f), Color.Transparent),
+                                                radius = 400f
+                                            )
+                                        )
+                                )
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Text(
+                                        text = "$juzNumber. Cüz",
+                                        fontSize = 24.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White,
+                                        letterSpacing = 1.sp
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "${juzAyahs.size} Ayet",
+                                        fontSize = 14.sp,
+                                        color = Color.White.copy(alpha = 0.8f)
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Icon(
+                                        imageVector = Icons.Default.AutoAwesome,
+                                        contentDescription = null,
+                                        tint = HtmlAccent,
+                                        modifier = Modifier.size(28.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        items(juzAyahs) { ayah ->
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(Color.White, RoundedCornerShape(16.dp))
+                                    .border(1.dp, HtmlPrimary.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
+                                    .padding(20.dp)
+                            ) {
+                                Column {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.Top
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(32.dp)
+                                                    .background(HtmlPrimary.copy(alpha = 0.1f), CircleShape),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(
+                                                    text = "${ayah.verseNumber}",
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = HtmlPrimary,
+                                                    fontSize = 12.sp
+                                                )
+                                            }
+                                            // Show Surah name for context inside Juz
+                                            Text(
+                                                text = ayah.surahName,
+                                                fontSize = 12.sp,
+                                                color = Color.Gray,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+
+                                        IconButton(
+                                            onClick = {
+                                                shareAyah(
+                                                    context = context,
+                                                    surahName = ayah.surahName,
+                                                    ayahNumber = ayah.verseNumber,
+                                                    arabicText = ayah.arabicText,
+                                                    turkishText = ayah.turkishText
+                                                )
+                                            },
+                                            modifier = Modifier.size(32.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Share,
+                                                contentDescription = "Paylaş",
+                                                tint = Color.Gray,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                        }
+                                    }
+
+                                    Spacer(modifier = Modifier.height(16.dp))
+
+                                    // Arabic Text
+                                    Text(
+                                        text = ayah.arabicText,
+                                        fontSize = 28.sp,
+                                        lineHeight = 44.sp,
+                                        fontWeight = FontWeight.Normal,
+                                        color = Color.Black,
+                                        textAlign = TextAlign.End,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    HorizontalDivider(color = Color.LightGray.copy(alpha = 0.3f))
+                                    Spacer(modifier = Modifier.height(16.dp))
+
+                                    // Translation Text
+                                    Text(
+                                        text = ayah.turkishText,
+                                        fontSize = 15.sp,
+                                        lineHeight = 24.sp,
+                                        color = Color.DarkGray,
+                                        fontStyle = FontStyle.Italic,
+                                        textAlign = TextAlign.Start,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                            }
+                        }
+                    }
+                } else if (!isLoading) {
+                    Text(
+                        text = "Henüz ayet bilgisi alınamadı.",
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+            }
+        }
+    }
+}

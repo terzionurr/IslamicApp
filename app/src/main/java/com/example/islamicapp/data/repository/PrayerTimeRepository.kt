@@ -1,7 +1,9 @@
 package com.example.islamicapp.data.repository
 
+import com.example.islamicapp.data.remote.AyahApiService
 import com.example.islamicapp.data.remote.DiyanetApiService
 import com.example.islamicapp.data.remote.WeatherApiService
+import com.example.islamicapp.data.remote.dto.AyahDto
 import com.example.islamicapp.data.remote.dto.IlceDto
 import com.example.islamicapp.data.remote.dto.SehirDto
 import com.example.islamicapp.data.remote.dto.VakitDto
@@ -14,7 +16,8 @@ import javax.inject.Singleton
 @Singleton
 class PrayerTimeRepository @Inject constructor(
     private val diyanetApiService: DiyanetApiService,
-    private val weatherApiService: WeatherApiService
+    private val weatherApiService: WeatherApiService,
+    private val ayahApiService: AyahApiService
 ) {
 
     suspend fun fetchWeather(cityName: String): String? = runCatching {
@@ -36,4 +39,8 @@ class PrayerTimeRepository @Inject constructor(
         val formatter = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
         return formatter.format(Date())
     }
+
+    suspend fun fetchRandomAyah(): AyahDto? = runCatching {
+        ayahApiService.getRandomAyah().data
+    }.getOrNull()
 }

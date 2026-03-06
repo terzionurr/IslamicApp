@@ -1,0 +1,79 @@
+[
+  {
+    "startDate": "2026-01-15",
+    "endDate": "2026-01-15",
+    "name": "Miraç Kandili",
+    "description": "Peygamberimizin göğe yükselişi",
+    "type": "KANDIL"
+  },
+  {
+    "startDate": "2026-02-02",
+    "endDate": "2026-02-02",
+    "name": "Berat Kandili",
+    "description": "Günahlardan arınma ve af gecesi",
+    "type": "KANDIL"
+  },
+  {
+    "startDate": "2026-02-19",
+    "endDate": "2026-02-19",
+    "name": "Ramazan Başlangıcı",
+    "description": "11 Ayın Sultanı Ramazan'ın ilk günü",
+    "type": "RAMAZAN"
+  },
+  {
+    "startDate": "2026-03-16",
+    "endDate": "2026-03-16",
+    "name": "Kadir Gecesi",
+    "description": "Kur'an-ı Kerim'in indirilmeye başlandığı gece",
+    "type": "KANDIL"
+  },
+  {
+    "startDate": "2026-03-19",
+    "endDate": "2026-03-19",
+    "name": "Ramazan Bayramı Arifesi",
+    "description": "Bayram hazırlığı ve ibadet",
+    "type": "ARIFE"
+  },
+  {
+    "startDate": "2026-03-20",
+    "endDate": "2026-03-22",
+    "name": "Ramazan Bayramı",
+    "description": "Ramazan Bayramı (3 Gün)",
+    "type": "BAYRAM"
+  },
+  {
+    "startDate": "2026-05-26",
+    "endDate": "2026-05-26",
+    "name": "Kurban Bayramı Arifesi",
+    "description": "Hac ibadeti ve bayram hazırlığı",
+    "type": "ARIFE"
+  },
+  {
+    "startDate": "2026-05-27",
+    "endDate": "2026-05-30",
+    "name": "Kurban Bayramı",
+    "description": "Kurban Bayramı (4 Gün)",
+    "type": "BAYRAM"
+  },
+  {
+    "startDate": "2026-06-16",
+    "endDate": "2026-06-16",
+    "name": "Hicri Yılbaşı",
+    "description": "Muharrem ayının ve yeni yılın başlangıcı",
+    "type": "YILBASI"
+  },
+  {
+    "startDate": "2026-06-25",
+    "endDate": "2026-06-25",
+    "name": "Aşure Günü",
+    "description": "Birlik, beraberlik ve paylaşma günü",
+    "type": "ONEMLI"
+  },
+  {
+    "startDate": "2026-08-24",
+    "endDate": "2026-08-24",
+    "name": "Mevlid Kandili",
+    "description": "Peygamber Efendimiz'in doğumu",
+    "type": "KANDIL"
+  }
+]

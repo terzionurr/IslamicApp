@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import com.example.islamicapp.data.NotificationPreferences
+import com.example.islamicapp.notification.DuaNotificationReceiver
 import java.util.Calendar
 
 import javax.inject.Inject
@@ -20,23 +21,85 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
     fun scheduleNotifications(settings: NotificationPreferences.NotificationSettings) {
         cancelAllNotifications()
 
-        if (settings.isIftarEnabled) {
-            scheduleAlarm(settings.iftarTime, "IFTAR", settings.isSilent)
-            if (settings.reminderMinutes > 0) {
-                scheduleAlarm(settings.iftarTime, "REMINDER_IFTAR", settings.isSilent, settings.reminderMinutes)
-            }
-        }
+        schedulePrayerAlarmIfEnabled(settings.imsak, "IMSAK", 10, 11)
+        schedulePrayerAlarmIfEnabled(settings.gunes, "GUNES", 20, 21)
+        schedulePrayerAlarmIfEnabled(settings.ogle, "OGLE", 30, 31)
+        schedulePrayerAlarmIfEnabled(settings.ikindi, "IKINDI", 40, 41)
+        schedulePrayerAlarmIfEnabled(settings.aksam, "AKSAM", 50, 51)
+        schedulePrayerAlarmIfEnabled(settings.yatsi, "YATSI", 60, 61)
+    }
 
-        if (settings.isSahurEnabled) {
-            scheduleAlarm(settings.sahurTime, "SAHUR", settings.isSilent)
-            if (settings.reminderMinutes > 0) {
-                scheduleAlarm(settings.sahurTime, "REMINDER_SAHUR", settings.isSilent, settings.reminderMinutes)
-            }
+    @SuppressLint("ScheduleExactAlarm")
+    fun scheduleDailyDuaNotifications() {
+        scheduleDuaAlarm(10, 0, DuaNotificationReceiver.TYPE_SABAH, 200)
+        scheduleDuaAlarm(22, 0, DuaNotificationReceiver.TYPE_AKSAM, 201)
+    }
+
+    fun cancelDailyDuaNotifications() {
+        listOf(200, 201).forEach { code ->
+            val intent = Intent(context, DuaNotificationReceiver::class.java)
+            val pendingIntent = PendingIntent.getBroadcast(
+                context, code, intent,
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+            )
+            pendingIntent?.let { alarmManager.cancel(it) }
         }
     }
 
     @SuppressLint("ScheduleExactAlarm")
-    private fun scheduleAlarm(time: String, type: String, isSilent: Boolean, reminderMinutes: Int = 0) {
+    private fun scheduleDuaAlarm(hour: Int, minute: Int, type: String, requestCode: Int) {
+        val calendar = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, hour)
+            set(Calendar.MINUTE, minute)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            if (timeInMillis <= System.currentTimeMillis()) add(Calendar.DAY_OF_YEAR, 1)
+        }
+        val intent = Intent(context, DuaNotificationReceiver::class.java).apply {
+            putExtra(DuaNotificationReceiver.EXTRA_TYPE, type)
+        }
+        val pendingIntent = PendingIntent.getBroadcast(
+            context, requestCode, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && alarmManager.canScheduleExactAlarms()) {
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pendingIntent)
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pendingIntent)
+            } else {
+                alarmManager.setExact(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pendingIntent)
+            }
+        } catch (e: Exception) {
+            alarmManager.set(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pendingIntent)
+        }
+    }
+
+    private fun schedulePrayerAlarmIfEnabled(
+        alarm: NotificationPreferences.PrayerAlarm,
+        type: String,
+        baseReqCode: Int,
+        reminderReqCode: Int
+    ) {
+        if (!alarm.isEnabled) return
+
+        // 1. Exact Time Alarm
+        scheduleAlarm(alarm.time, type, alarm.isSilent, 0, baseReqCode)
+
+        // 2. Reminder Alarm
+        if (alarm.reminderMinutes > 0) {
+            scheduleAlarm(alarm.time, "REMINDER_$type", alarm.isSilent, alarm.reminderMinutes, reminderReqCode)
+        }
+    }
+
+    @SuppressLint("ScheduleExactAlarm")
+    private fun scheduleAlarm(
+        time: String, 
+        type: String, 
+        isSilent: Boolean, 
+        reminderMinutes: Int = 0,
+        requestCode: Int
+    ) {
         val calendar = parseTimeToCalendar(time)
         if (reminderMinutes > 0) {
             calendar.add(Calendar.MINUTE, -reminderMinutes)
@@ -50,14 +113,6 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
             putExtra("type", type)
             putExtra("is_silent", isSilent)
             putExtra("minutes", reminderMinutes)
-        }
-
-        val requestCode = when (type) {
-            "IFTAR" -> 10
-            "SAHUR" -> 20
-            "REMINDER_IFTAR" -> 30
-            "REMINDER_SAHUR" -> 40
-            else -> type.hashCode()
         }
 
         val pendingIntent = PendingIntent.getBroadcast(
@@ -108,7 +163,8 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
     }
 
     private fun cancelAllNotifications() {
-        val codes = listOf(10, 20, 30, 40)
+        // Base and reminder codes for all 6 prayers
+        val codes = listOf(10, 11, 20, 21, 30, 31, 40, 41, 50, 51, 60, 61)
         codes.forEach { code ->
             val intent = Intent(context, PrayerTimeReceiver::class.java)
             val pendingIntent = PendingIntent.getBroadcast(
