@@ -78,7 +78,8 @@ fun CalendarScreen(
             },
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = HtmlBackgroundDark
-            )
+            ),
+            modifier = Modifier.statusBarsPadding()
         )
         HorizontalDivider(color = HtmlPrimary.copy(alpha = 0.2f))
 

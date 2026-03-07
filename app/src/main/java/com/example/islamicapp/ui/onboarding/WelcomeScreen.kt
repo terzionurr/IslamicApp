@@ -36,6 +36,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -64,7 +65,7 @@ import androidx.core.content.ContextCompat
 import com.example.islamicapp.ui.theme.HtmlAccent
 import com.example.islamicapp.ui.theme.HtmlBackgroundDark
 import com.example.islamicapp.ui.theme.HtmlPrimary
-import com.example.islamicapp.ui.onboarding.OnboardingViewModel
+import androidx.compose.material.icons.outlined.Mosque
 import com.example.islamicapp.ui.components.CitySelectionDialog
 import kotlinx.coroutines.launch
 
@@ -82,6 +83,7 @@ fun OnboardingScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(HtmlBackgroundDark)
+            .statusBarsPadding()
     ) {
         Column(
             modifier = Modifier.fillMaxSize()
@@ -223,18 +225,15 @@ private fun OnboardingPageOne(
                         .background(HtmlAccent.copy(alpha = 0.05f), CircleShape)
                 )
 
-                // Removed AsyncImage as user doesn't have Coil yet. Replaced with Box for now.
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.BottomCenter
-                ) {
-                    Text(
-                        text = "Image Placeholder\n(Add Coil to load URL)",
-                        color = Color.White.copy(alpha = 0.5f),
-                        textAlign = TextAlign.Center,
-                        fontSize = 12.sp
-                    )
-                }
+                // Enlarged Mosque Icon without background box
+                Icon(
+                    imageVector = Icons.Outlined.Mosque,
+                    contentDescription = "Mosque",
+                    tint = HtmlAccent,
+                    modifier = Modifier
+                        .size(180.dp) // Enlarged size
+                        .shadow(elevation = 12.dp, shape = CircleShape, spotColor = HtmlAccent.copy(alpha = 0.2f))
+                )
             }
 
             Spacer(modifier = Modifier.height(32.dp))

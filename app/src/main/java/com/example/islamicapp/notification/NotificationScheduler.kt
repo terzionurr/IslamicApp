@@ -32,11 +32,12 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
     @SuppressLint("ScheduleExactAlarm")
     fun scheduleDailyDuaNotifications() {
         scheduleDuaAlarm(10, 0, DuaNotificationReceiver.TYPE_SABAH, 200)
+        scheduleDuaAlarm(13, 30, DuaNotificationReceiver.TYPE_AYET, 202)
         scheduleDuaAlarm(22, 0, DuaNotificationReceiver.TYPE_AKSAM, 201)
     }
 
     fun cancelDailyDuaNotifications() {
-        listOf(200, 201).forEach { code ->
+        listOf(200, 201, 202).forEach { code ->
             val intent = Intent(context, DuaNotificationReceiver::class.java)
             val pendingIntent = PendingIntent.getBroadcast(
                 context, code, intent,
@@ -101,9 +102,9 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
         requestCode: Int
     ) {
         val calendar = parseTimeToCalendar(time)
-        if (reminderMinutes > 0) {
-            calendar.add(Calendar.MINUTE, -reminderMinutes)
-        }
+        // User requirement: Default prayer time triggers 0 minute before Adhan (at the time)
+        val offset = reminderMinutes
+        calendar.add(Calendar.MINUTE, -offset)
 
         if (calendar.timeInMillis <= System.currentTimeMillis()) {
             calendar.add(Calendar.DAY_OF_YEAR, 1)

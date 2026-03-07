@@ -3,7 +3,10 @@ package com.example.islamicapp.notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.app.PendingIntent
+import android.content.Intent
 import android.media.AudioAttributes
+import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
@@ -22,6 +25,18 @@ class NotificationHelper @Inject constructor(private val context: Context) {
         const val REMINDER_CHANNEL_ID = "reminder_channel"
         const val ADHAN_NOTIFICATION_ID = 1001
         const val REMINDER_NOTIFICATION_ID = 1002
+        
+        private var mediaPlayer: MediaPlayer? = null
+
+        fun stopAdhan() {
+            mediaPlayer?.let {
+                if (it.isPlaying) {
+                    it.stop()
+                }
+                it.release()
+            }
+            mediaPlayer = null
+        }
     }
 
     init {
@@ -43,7 +58,8 @@ class NotificationHelper @Inject constructor(private val context: Context) {
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description = "İftar ve Sahur vakti ezan okur"
-                setSound(adhanSoundUri, adhanAttributes)
+                // Sound removed from channel to use manual MediaPlayer with Stop button
+                setSound(null, null) 
                 enableVibration(true)
             }
 
@@ -62,19 +78,53 @@ class NotificationHelper @Inject constructor(private val context: Context) {
     }
 
     fun showAdhanNotification(title: String, message: String, isSilent: Boolean) {
+        if (!isSilent) {
+            startAdhanSound()
+        }
+
+        val stopIntent = Intent(context, AdhanStopReceiver::class.java)
+        val stopPendingIntent = PendingIntent.getBroadcast(
+            context,
+            0,
+            stopIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
         val builder = NotificationCompat.Builder(context, ADHAN_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground) // Placeholder, should use a proper icon
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(title)
             .setContentText(message)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
+            .addAction(0, "KAPAT", stopPendingIntent)
 
         if (isSilent) {
             builder.setSilent(true)
-            builder.setChannelId(REMINDER_CHANNEL_ID) // Reuse reminder channel for silent adhan
+            builder.setChannelId(REMINDER_CHANNEL_ID)
         }
 
         notificationManager.notify(ADHAN_NOTIFICATION_ID, builder.build())
+    }
+
+    private fun startAdhanSound() {
+        stopAdhan() // Clear any existing
+        try {
+            val adhanAttributes = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+
+            mediaPlayer = MediaPlayer().apply {
+                setDataSource(context, Uri.parse("android.resource://${context.packageName}/${R.raw.ezan_short}"))
+                setAudioAttributes(adhanAttributes)
+                isLooping = false
+                prepare()
+                start()
+                setOnCompletionListener { stopAdhan() }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     fun showReminderNotification(title: String, message: String) {

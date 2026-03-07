@@ -35,6 +35,9 @@ import com.example.islamicapp.data.remote.dto.SehirDto
 import com.example.islamicapp.ui.theme.DarkGreen
 import com.example.islamicapp.ui.theme.GoldLight
 import com.example.islamicapp.ui.theme.GoldPrimary
+import com.example.islamicapp.ui.theme.HtmlAccent
+import com.example.islamicapp.ui.theme.HtmlBackgroundDark
+import com.example.islamicapp.ui.theme.HtmlSurfaceDark
 
 @Composable
 fun CitySelectionDialog(
@@ -52,8 +55,8 @@ fun CitySelectionDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(DarkGreen, RoundedCornerShape(24.dp))
-                .border(1.dp, GoldPrimary.copy(alpha = 0.3f), RoundedCornerShape(24.dp))
+                .background(HtmlBackgroundDark, RoundedCornerShape(24.dp))
+                .border(1.dp, HtmlAccent.copy(alpha = 0.3f), RoundedCornerShape(24.dp))
                 .padding(24.dp)
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -70,7 +73,7 @@ fun CitySelectionDialog(
                 Box(modifier = Modifier.fillMaxWidth()) {
                     Button(
                         onClick = { showCityMenu = true },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B3A25)),
+                        colors = ButtonDefaults.buttonColors(containerColor = HtmlSurfaceDark),
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp)
                     ) {
@@ -79,7 +82,7 @@ fun CitySelectionDialog(
                     DropdownMenu(
                         expanded = showCityMenu,
                         onDismissRequest = { showCityMenu = false },
-                        modifier = Modifier.heightIn(max = 250.dp).background(Color(0xFF0D2B1A))
+                        modifier = Modifier.heightIn(max = 250.dp).background(HtmlSurfaceDark)
                     ) {
                         cities.forEach { city ->
                             DropdownMenuItem(
@@ -100,7 +103,7 @@ fun CitySelectionDialog(
                 Box(modifier = Modifier.fillMaxWidth()) {
                     Button(
                         onClick = { if (districts.isNotEmpty()) showDistrictMenu = true },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B3A25)),
+                        colors = ButtonDefaults.buttonColors(containerColor = HtmlSurfaceDark),
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         enabled = districts.isNotEmpty()
@@ -110,7 +113,7 @@ fun CitySelectionDialog(
                     DropdownMenu(
                         expanded = showDistrictMenu,
                         onDismissRequest = { showDistrictMenu = false },
-                        modifier = Modifier.heightIn(max = 250.dp).background(Color(0xFF0D2B1A))
+                        modifier = Modifier.heightIn(max = 250.dp).background(HtmlSurfaceDark)
                     ) {
                         districts.forEach { district ->
                             DropdownMenuItem(
@@ -143,11 +146,11 @@ fun CitySelectionDialog(
                             onAddClicked()
                             onDismiss()
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = GoldPrimary),
+                        colors = ButtonDefaults.buttonColors(containerColor = HtmlAccent),
                         modifier = Modifier.weight(1f),
                         enabled = selectedCity != null && selectedDistrict != null
                     ) {
-                        Text("Seç", color = DarkGreen, fontWeight = FontWeight.Bold)
+                        Text("Seç", color = HtmlBackgroundDark, fontWeight = FontWeight.Bold)
                     }
                 }
             }

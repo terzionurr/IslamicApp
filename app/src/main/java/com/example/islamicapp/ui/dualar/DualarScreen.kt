@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -136,7 +137,7 @@ private fun KategorilerScreen(
     var searchQuery by rememberSaveable { mutableStateOf("") }
     Scaffold(
         containerColor = HtmlBackgroundDark,
-        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars),
+        modifier = Modifier.fillMaxSize(),
         topBar = { DualarHeader(title = "Dualar", onNavigateBack = onNavigateBack, onFavoriteListClick = onFavoriteListClick) }
     ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
@@ -317,7 +318,7 @@ private fun DuaListesiScreen(
 
     Scaffold(
         containerColor = HtmlBackgroundDark,
-        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars),
+        modifier = Modifier.fillMaxSize(),
         topBar = { DualarHeader(title = selectedKategori, onNavigateBack = onNavigateBack) }
     ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
@@ -434,10 +435,13 @@ fun DuaDetayScreen(
 
     Scaffold(
         containerColor = HtmlBackgroundDark,
-        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars),
+        modifier = Modifier.fillMaxSize(),
         topBar = {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -619,7 +623,7 @@ private fun FavorilerScreen(
 
     Scaffold(
         containerColor = HtmlBackgroundDark,
-        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars),
+        modifier = Modifier.fillMaxSize(),
         topBar = { DualarHeader(title = "Favorilerim", onNavigateBack = onNavigateBack) }
     ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
@@ -672,7 +676,10 @@ fun DualarHeader(
     onFavoriteListClick: (() -> Unit)? = null
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {

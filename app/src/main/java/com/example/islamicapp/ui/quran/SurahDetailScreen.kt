@@ -70,7 +70,9 @@ fun SurahDetailScreen(
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = HtmlPrimary
             ),
-            modifier = Modifier.clip(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp))
+            modifier = Modifier
+                .statusBarsPadding()
+                .clip(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp))
         )
 
         Box(modifier = Modifier.fillMaxSize()) {

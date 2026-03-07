@@ -230,6 +230,7 @@ private fun QiblaContent(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFF0F2320)) // background-dark
+            .statusBarsPadding()
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center

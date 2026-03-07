@@ -29,6 +29,7 @@ import com.example.islamicapp.ui.theme.HtmlSurfaceDark
 import com.example.islamicapp.ui.theme.HtmlAccent
 import com.example.islamicapp.ui.theme.HtmlPrimary
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 
@@ -58,6 +59,7 @@ fun RamadanBottomNavigationBar(
         modifier = modifier
             .fillMaxWidth()
             .background(HtmlSurfaceDark)
+            .navigationBarsPadding()
             .drawBehind {
                 val strokeWidth = 1.dp.toPx()
                 drawLine(
