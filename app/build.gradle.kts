@@ -8,11 +8,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.islamicapp"
+    namespace = "com.trzonur.islamicapp"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.islamicapp"
+        applicationId = "com.trzonur.islamicapp"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

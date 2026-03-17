@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:534072771372:android:d4a23dc96e4967a6a6a289",
+        "mobilesdk_app_id": "1:534072771372:android:00530e3bb456200ea6a289",
         "android_client_info": {
-          "package_name": "com.example.islamicapp"
+          "package_name": "com.trzonur.islamicapp"
         }
       },
       "oauth_client": [],
